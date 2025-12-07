@@ -1,0 +1,142 @@
+index.html
+  <!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>هدية لكِ ❤️</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#ff6b81}
+    *{box-sizing:border-box;font-family: "Segoe UI", Tahoma, Arial, sans-serif}
+    body{margin:0;background:linear-gradient(135deg,#071026 0%, #0f1724 100%);color:#e6eef8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .wrap{width:100%;max-width:920px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:14px;padding:28px;box-shadow:0 8px 30px rgba(2,6,23,0.7)}
+    h1{margin:6px 0 14px;font-size:28px;color:var(--accent)}
+    p.lead{margin:0 0 18px;font-size:16px;opacity:.95}
+
+    .songs{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+    .song{padding:10px;border-radius:10px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:space-between}
+    .flowers{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .flower{width:120px;height:120px;border-radius:10px;overflow:hidden;cursor:pointer;border:2px solid rgba(255,255,255,0.03)}
+    .flower img{width:100%;height:100%;object-fit:cover;display:block}
+
+    .gift{display:flex;gap:16px;align-items:center}
+    .gif{width:160px;height:160px;border-radius:12px;overflow:hidden}
+    .gif img{width:100%;height:100%;object-fit:cover}
+
+    .hidden{display:none}
+
+    /* Password overlay */
+    .overlay{position:fixed;inset:0;background:linear-gradient(180deg, rgba(1,10,25,0.9), rgba(1,6,16,0.95));display:flex;align-items:center;justify-content:center;padding:20px;z-index:999}
+    .pwbox{background:var(--card);padding:28px;border-radius:12px;width:100%;max-width:420px;text-align:center}
+    .pwbox input{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit;margin-top:10px}
+    .pwbox button{margin-top:12px;padding:10px 14px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+
+    footer{margin-top:18px;font-size:12px;opacity:.8}
+
+    /* simple animation */
+    @keyframes sparkle {0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(3deg)}100%{transform:translateY(0) rotate(0)}}
+    .sparkle-anim{animation:sparkle 2s ease-in-out infinite}
+  </style>
+</head>
+<body>
+  <div class="wrap card">
+    <div class="gift">
+      <div class="gif"><img id="giftGif" src="assets/gift.gif" alt="هدية"></div>
+      <div>
+        <h1>هدية صغيرة منك يا قلبي</h1>
+        <p class="lead">افتحي الهدية واكتشفي رسالة، أغاني، وصور ورود مخصوصة لكِ. 🎁</p>
+        <div>
+          <button id="openBtn" style="padding:10px 14px;border-radius:8px;border:0;background:#2dd4bf;color:#05201d;cursor:pointer">افتح الهدية</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="content" class="hidden">
+      <section id="msg" style="margin-top:18px">
+        <h2 style="margin:0 0 8px">رسالة مني</h2>
+        <p id="loveMsg" style="font-size:15px;line-height:1.6">هنا بتحط رسالتك الحلوة — غيّر النص داخل الملف قبل الرفع.</p>
+      </section>
+
+      <section style="margin-top:18px">
+        <h2 style="margin:0 0 8px">أغاني أحبها لكِ</h2>
+        <div class="songs" id="songsList">
+          <!-- كل أغنية عنصر .song -->
+          <div class="song"><span>اسم الأغنية 1</span><a href="#" onclick="return false">شغل</a></div>
+          <div class="song"><span>اسم الأغنية 2</span><a href="#" onclick="return false">شغل</a></div>
+        </div>
+      </section>
+
+      <section style="margin-top:18px">
+        <h2 style="margin:0 0 8px">صور ورود (افتحي كهدية)</h2>
+        <div class="flowers" id="flowers">
+          <div class="flower" data-large="assets/rose1.jpg"><img src="assets/rose1_thumb.jpg" alt="وردة"></div>
+          <div class="flower" data-large="assets/rose2.jpg"><img src="assets/rose2_thumb.jpg" alt="وردة"></div>
+          <div class="flower" data-large="assets/rose3.jpg"><img src="assets/rose3_thumb.jpg" alt="وردة"></div>
+        </div>
+      </section>
+
+      <footer>مبروك! هذي صفحة بسيطة عملتها لكِ. ✨</footer>
+    </div>
+  </div>
+
+  <!-- عناصر صوتية (حط ملفات في assets) -->
+  <audio id="sparkleSfx" src="assets/sparkle.mp3" preload="auto"></audio>
+  <audio id="openSfx" src="assets/open.mp3" preload="auto"></audio>
+
+  <script>
+    // بسيط: غير الـ PASSWORD هنا قبل ما ترفع المشروع.
+    // ملاحظة: هذه الحماية على جهة العميل (client-side) فقط — ليست أمنية تمامًا.
+    const PASSWORD = 'اكتب_كلمة_المرور_هنا'; // غيرها للكلمة اللي بتعطيها لها
+
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.innerHTML = `<div class="pwbox"><h3>عشان تفتحي الهدية اكتبين كلمة المرور</h3><input id="pwInput" placeholder="اكتب كلمة المرور هنا" type="password"><button id="pwBtn">افتح</button><p style='margin-top:8px;font-size:12px;opacity:.8'>لو ما عندك الكلمة، ابقي خليه مفاجأة 😉</p></div>`;
+    document.body.appendChild(overlay);
+
+    const pwInput = overlay.querySelector('#pwInput');
+    const pwBtn = overlay.querySelector('#pwBtn');
+
+    function showContent(){
+      document.getElementById('content').classList.remove('hidden');
+      overlay.remove();
+    }
+
+    function play(id){
+      const a = document.getElementById(id);
+      if(!a) return; a.currentTime = 0; a.play();
+    }
+
+    pwBtn.addEventListener('click', ()=>{
+      if(pwInput.value === PASSWORD){
+        play('openSfx');
+        showContent();
+        document.getElementById('giftGif').classList.add('sparkle-anim');
+      } else {
+        alert('كلمة المرور خاطئة، جرّبي مرة ثانية');
+      }
+    });
+
+    pwInput.addEventListener('keydown', e=>{ if(e.key === 'Enter') pwBtn.click(); });
+
+    // زر فتح الهدية داخل الصفحة (لو دخلت الصفحة وألغيت الـ overlay قبل)
+    document.getElementById('openBtn').addEventListener('click', ()=>{
+      play('openSfx');
+      document.getElementById('content').classList.toggle('hidden');
+    });
+
+    // تفعيل صوت Sparkle لما تفتح صورة وردة
+    document.querySelectorAll('.flower').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        play('sparkleSfx');
+        const large = el.dataset.large;
+        // افتح الصورة بحجم أكبر في تبويبة جديدة
+        window.open(large, '_blank');
+      });
+    });
+
+    // تعليمات بسيطة لو حاب تضيف أغاني قابلة للتشغيل
+    // يمكنك استبدال عناصر .song بروابط من Spotify/YouTube أو ملفات صوتية محلية.
+  </script>
+</body>
+</html>
